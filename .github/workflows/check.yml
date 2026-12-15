@@ -1,0 +1,49 @@
+name: Check a title, location, or company
+
+# Try your settings from the browser: Actions > this workflow > Run workflow.
+# Nothing is saved. Results appear on the run's summary page.
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Job title to test against your tracks (e.g. Senior Partner Manager, ISV)'
+        required: false
+      location:
+        description: 'Location to test (e.g. Remote - US, or Austin, TX)'
+        required: false
+      company:
+        description: 'Company name to find a job board for'
+        required: false
+      website:
+        description: "That company's website (helps confirm the board)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check
+        env:
+          TITLE: ${{ inputs.title }}
+          LOCATION: ${{ inputs.location }}
+          COMPANY: ${{ inputs.company }}
+          WEBSITE: ${{ inputs.website }}
+        run: |
+          {
+            echo '### Results'
+            echo '```'
+            if [ -n "$TITLE" ]; then python -m jobwatch check-title "$TITLE"; fi
+            if [ -n "$LOCATION" ]; then python -m jobwatch check-location "$LOCATION"; fi
+            if [ -n "$COMPANY" ]; then python -m jobwatch find-board "$COMPANY" "$WEBSITE"; fi
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

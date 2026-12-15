@@ -1,0 +1,5 @@
+requests>=2.31
+PyYAML>=6.0
+# Only needed for storage type google_sheets:
+google-api-python-client>=2.120
+google-auth>=2.29

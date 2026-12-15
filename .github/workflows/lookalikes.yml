@@ -1,0 +1,64 @@
+name: Find lookalike companies
+
+on:
+  schedule:
+    - cron: '41 13 * * 1'    # Mondays
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many companies to add (blank uses per_run from config.yml)
+        required: false
+      dry_run:
+        description: Show suggestions only. Add nothing.
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  # The original template repo. Nothing runs there; your copy is unaffected. Leave as is.
+  JOB_WATCH_TEMPLATE_REPO: dgtokens/new-role-watcher
+
+concurrency:
+  group: job-watch
+  cancel-in-progress: false
+
+jobs:
+  lookalikes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Suggest and check companies
+        env:
+          JOB_WATCH_ADDED_FILE: ${{ runner.temp }}/jobwatch-added.json
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_SERVER: ${{ vars.NTFY_SERVER }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          JOB_WATCH_SHEET_ID: ${{ vars.JOB_WATCH_SHEET_ID }}
+          COUNT: ${{ inputs.count }}
+        run: python -m jobwatch lookalikes ${COUNT:+--count "$COUNT"} ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Save results
+        if: ${{ !cancelled() && inputs.dry_run != true }}
+        env:
+          ADDED: ${{ runner.temp }}/jobwatch-added.json
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          JOB_WATCH_SHEET_ID: ${{ vars.JOB_WATCH_SHEET_ID }}
+        run: |
+          bash .github/save-results.sh "Job Watch: add lookalike companies" python -m jobwatch lookalikes --reapply "$ADDED"

@@ -1,0 +1,81 @@
+# Job Watch settings. Edit this file on GitHub (pencil icon), then commit.
+# Lines starting with # are notes and are ignored.
+
+# ---------------------------------------------------------------------------
+# 1. What roles do you want?
+# Each "track" is a kind of role. A job is kept if its title matches a track.
+# Two presets are tuned on thousands of real job titles:
+#   partnerships  partner, alliance, channel, ecosystem, ISV, and BD roles
+#   sales         individual-contributor account executive roles (no SDR, SMB,
+#                 managers, federal, or inside sales)
+# Make your own track with plain phrases. Matching ignores upper/lower case and
+# only matches whole words, so "ae" will not match "Israel".
+# Check a title any time: Actions > "Check a title, location, or company".
+tracks:
+  - preset: partnerships
+
+  - preset: sales
+    # Optional: let this track see more locations than the default below.
+    locations: [home, remote_us, other_us]
+
+  # Example of your own track. Remove the # at the start of each line to use it.
+  # - name: Product
+  #   include: ["product manager", "product lead", "head of product"]
+  #   exclude: ["intern", "associate", "marketing"]
+  #
+  # Other optional settings for any track:
+  #   max_age_days: 30          skip roles posted more than 30 days ago
+  #   posted_after: 2026-10-01  skip roles posted before this date
+  #   search: ["product"]       keywords for huge boards like Workday (defaults to your include phrases)
+
+# ---------------------------------------------------------------------------
+# 2. Where?
+# "home" is your area. List the cities, states, or phrases that mean home to you.
+# Location groups you can include: home, remote_us, other_us, outside_us, unknown
+locations:
+  home:
+    label: Boston area
+    match: ["Boston", "Cambridge, MA", "Somerville", "Massachusetts", "MA"]
+  include: [home, remote_us]
+
+# ---------------------------------------------------------------------------
+# 3. Alerts
+alerts:
+  # Only alert on roles posted in the last N days. Older ones still go in the list quietly.
+  max_age_days: 14
+
+notify:
+  # GitHub opens an issue in this repo for each batch of new roles and emails you.
+  # Slack, Discord, and ntfy turn on when you add their secret (see README).
+  github_issue: true
+  mention_owner: true   # @mention you in the issue so GitHub always notifies you
+  max_listed: 40        # roles listed per alert; the rest are in OPEN_ROLES.md
+
+# ---------------------------------------------------------------------------
+# 4. Lookalike companies (optional, needs an ANTHROPIC_API_KEY secret)
+# Once a week, Claude suggests companies similar to the ones you watch, and Job Watch
+# finds and checks their job boards before adding them to companies.csv.
+lookalikes:
+  enabled: true
+  per_run: 5            # companies to add each week
+  watch: verified       # verified = watch only boards confirmed to belong to the company
+                        # likely   = also watch boards whose name matches
+                        # none     = add as suggestions only (Watch = FALSE) for you to review
+  focus: ""             # optional, e.g. "AI infrastructure and developer tools, Series B or later"
+  model: claude-sonnet-5-5
+  max_searches: 8       # web searches per run ($10 per 1,000 searches, plus tokens)
+
+# ---------------------------------------------------------------------------
+# Advanced. The defaults are fine for most people.
+discovery:
+  max_new_companies_per_run: 10   # job board lookups per run for newly added companies
+closing:
+  max_per_company: 5              # most roles closed for one company in one run
+  max_fraction: 0.5               # and never more than this share of its open roles
+storage:
+  type: files                     # files (in this repo) or google_sheets
+  companies: companies.csv
+  roles: data/roles.csv
+  status: data/status.json
+  report: OPEN_ROLES.md
+  sheet_id_env: JOB_WATCH_SHEET_ID

@@ -1,0 +1,11 @@
+Company,Website,Careers URL,Watch,ATS,Board ID,Status,Source,Added
+Datadog,datadoghq.com,,TRUE,greenhouse,datadog,,Example,
+Figma,figma.com,,TRUE,greenhouse,figma,,Example,
+Vercel,vercel.com,,TRUE,greenhouse,vercel,,Example,
+Ramp,ramp.com,,TRUE,ashby,ramp,,Example,
+Supabase,supabase.com,,TRUE,ashby,supabase,,Example,
+Snowflake,snowflake.com,,TRUE,ashby,snowflake,,Example,
+Salesforce,salesforce.com,,TRUE,workday,salesforce|wd12|External_Career_Site,,Example,
+Canva,canva.com,,TRUE,smartrecruiters,Canva,,Example,
+Notion,notion.com,,,,,,Example: board found automatically,
+Airtable,airtable.com,,,,,,Example: board found automatically,
